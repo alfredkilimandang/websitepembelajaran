@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jelajah Ilmu Cerdas - Kelas 5 SD</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Konfigurasi Tailwind untuk warna yang ceria -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'primary-blue': '#4F46E5', // Indigo-600
+                        'accent-yellow': '#FBBF24', // Amber-400
+                        'bg-light': '#F3F4F6', // Gray-100
+                        'card-blue': '#DBEAFE', // Blue-100
+                        'card-green': '#D1FAE5', // Emerald-100
+                        'card-pink': '#FCE7F6', // Pink-100
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Menggunakan Inter Font (jika tidak dimuat oleh sistem) */
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+        
+        .nav-btn {
+            @apply flex items-center justify-center p-3 rounded-xl transition duration-200 ease-in-out hover:bg-white hover:shadow-lg focus:outline-none focus:ring-4 focus:ring-primary-blue/50 text-gray-700;
+        }
+        
+        .active-nav-btn {
+            @apply bg-white shadow-lg text-primary-blue font-semibold;
+        }
+
+        .card-shadow {
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+    </style>
+</head>
+<body class="bg-bg-light font-sans min-h-screen flex flex-col">
+
+    <!-- Header & Navigasi Utama -->
+    <header class="bg-primary-blue shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col md:flex-row justify-between items-center">
+            <h1 class="text-3xl font-bold text-white mb-2 md:mb-0">
+                <span class="text-accent-yellow">⭐</span> Jelajah Ilmu Cerdas
+            </h1>
+            
+            <!-- Navigasi Utama (Hanya terlihat di desktop/tablet, mobile pakai drawer) -->
+            <nav class="hidden md:flex space-x-4 text-white font-medium">
+                <button class="py-2 px-3 rounded-lg hover:bg-indigo-700 transition" onclick="showMainView('home')">Mata Pelajaran</button>
+                <button class="py-2 px-3 rounded-lg hover:bg-indigo-700 transition" onclick="openDrawer('about')">Tentang</button>
+                <button class="py-2 px-3 rounded-lg hover:bg-indigo-700 transition" onclick="openDrawer('settings')">Pengaturan</button>
+                <button class="py-2 px-3 rounded-lg hover:bg-indigo-700 transition" onclick="openDrawer('admin')">Admin</button>
+                <button class="py-2 px-3 rounded-lg hover:bg-indigo-700 transition" onclick="openDrawer('help')">Bantuan</button>
+            </nav>
+
+            <!-- Tombol Menu Mobile -->
+            <button id="menu-toggle" class="md:hidden text-white p-2 rounded-full hover:bg-indigo-700 transition" onclick="toggleMobileMenu()">
+                <svg id="menu-icon-open" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7"/>
+                </svg>
+                <svg id="menu-icon-close" class="h-6 w-6 hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                </svg>
+            </button>
+        </div>
+    </header>
+
+    <!-- Mobile Menu Drawer (Tersembunyi secara default) -->
+    <div id="mobile-menu" class="md:hidden bg-white shadow-xl absolute w-full z-20 hidden">
+        <nav class="flex flex-col p-4 space-y-2 font-medium">
+            <button class="p-3 rounded-lg text-left hover:bg-bg-light transition" onclick="showMainView('home'); toggleMobileMenu();">Mata Pelajaran</button>
+            <button class="p-3 rounded-lg text-left hover:bg-bg-light transition" onclick="openDrawer('about'); toggleMobileMenu();">Tentang</button>
+            <button class="p-3 rounded-lg text-left hover:bg-bg-light transition" onclick="openDrawer('settings'); toggleMobileMenu();">Pengaturan</button>
+            <button class="p-3 rounded-lg text-left hover:bg-bg-light transition" onclick="openDrawer('admin'); toggleMobileMenu();">Admin</button>
+            <button class="p-3 rounded-lg text-left hover:bg-bg-light transition" onclick="openDrawer('help'); toggleMobileMenu();">Bantuan</button>
+        </nav>
+    </div>
+
+    <!-- Konten Utama -->
+    <main class="flex-grow max-w-7xl mx-auto p-4 sm:p-6 lg:p-8 w-full">
+        <div id="content-container">
+            <!-- Konten akan dimuat di sini oleh JavaScript -->
+        </div>
+    </main>
+
+    <!-- Overlay Drawer (untuk Tentang, Pengaturan, Admin, Bantuan) -->
+    <div id="drawer-overlay" class="fixed inset-0 bg-black bg-opacity-50 z-30 hidden" onclick="closeDrawer()"></div>
+    <div id="drawer" class="fixed top-0 right-0 w-full sm:w-96 h-full bg-white shadow-2xl z-40 transform translate-x-full transition-transform duration-300 ease-in-out p-6 overflow-y-auto">
+        <button class="absolute top-4 right-4 text-gray-500 hover:text-gray-900 transition" onclick="closeDrawer()">
+            <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+        <h2 id="drawer-title" class="text-3xl font-extrabold text-primary-blue mb-6 border-b pb-2"></h2>
+        <div id="drawer-content" class="text-gray-700 space-y-4">
+            <!-- Konten drawer dimuat di sini -->
+        </div>
+    </div>
+
+    <script>
+        // --- Data Pembelajaran (Simulasi) ---
+        const learningData = {
+            'Matematika': {
+                icon: '<svg class="w-10 h-10 text-primary-blue" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>',
+                color: 'card-blue',
+                description: 'Petualangan angka, hitungan, dan logika yang seru!',
+                chapters: {
+                    'Bab 1: Pecahan': [
+                        { title: 'Video: Apa itu Pecahan?', type: 'video', content: 'Video penjelasan dasar tentang pecahan sederhana.', duration: '5:30', url: '#' },
+                        { title: 'Materi Teks: Penjumlahan Pecahan', type: 'text', content: 'Langkah-langkah mudah menjumlahkan pecahan berpenyebut sama dan berbeda. Pahami konsepnya dan kerjakan contoh-contoh soal yang tersedia!', readTime: '3 min', url: '#' },
+                        { title: 'Kuis Singkat Pecahan', type: 'quiz', content: '5 soal pilihan ganda untuk menguji pemahaman Anda. Siap untuk tantangan?', questions: 5, url: '#' }
+                    ],
+                    'Bab 2: Volume Bangun Ruang': [
+                        { title: 'Simulasi Interaktif: Balok & Kubus', type: 'interactive', content: 'Eksplorasi rumus volume melalui gambar 3D interaktif. Geser dan putar bangun ruang!', activity: 'Eksplorasi', url: '#' },
+                        { title: 'Infografis: Rumus Lengkap', type: 'image', content: 'Poster berisi semua rumus bangun ruang yang wajib diingat, mudah dipelajari.', format: 'JPG', url: '#' }
+                    ]
+                }
+            },
+            'IPA (Sains)': {
+                icon: '<svg class="w-10 h-10 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 11c0 5.523-4.477 10-10 10S2 16.523 2 11h20c0 5.523-4.477 10-10 10S12 16.523 12 11zM12 2a10 10 0 00-10 10c0 5.523 4.477 10 10 10S22 17.523 22 12A10 10 0 0012 2zM12 6a6 6 0 100 12A6 6 0 0012 6z"/></svg>',
+                color: 'card-green',
+                description: 'Menyingkap rahasia alam, tumbuhan, dan lingkungan sekitar kita.',
+                chapters: {
+                    'Bab 1: Rantai Makanan': [
+                        { title: 'Dongeng Audio: Kisah Si Tikus dan Elang', type: 'audio', content: 'Cerita pendek yang menjelaskan konsep produsen, konsumen, dan dekomposer.', duration: '4:00', url: '#' },
+                        { title: 'Tabel: Contoh Rantai Makanan', type: 'text', content: 'Daftar contoh rantai makanan di berbagai ekosistem. Pelajari alurnya!', readTime: '2 min', url: '#' }
+                    ],
+                    'Bab 2: Organ Tubuh Manusia': [
+                        { title: 'Video: Jantung dan Cara Kerjanya', type: 'video', content: 'Animasi tentang fungsi jantung sebagai pompa darah.', duration: '7:15', url: '#' }
+                    ]
+                }
+            },
+            'Bahasa Indonesia': {
+                icon: '<svg class="w-10 h-10 text-pink-600" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>',
+                color: 'card-pink',
+                description: 'Mengasah kemampuan membaca, menulis, dan berbicara bahasa ibu kita.',
+                chapters: {
+                    'Bab 1: Teks Eksposisi': [
+                        { title: 'Materi Teks: Mengenal Teks Eksposisi', type: 'text', content: 'Struktur dan contoh-contoh teks eksposisi. Penting untuk tugas menulis!', readTime: '4 min', url: '#' },
+                        { title: 'Latihan Menulis Paragraf', type: 'interactive', content: 'Kotak latihan untuk praktik menulis paragraf yang baik.', activity: 'Praktik', url: '#' }
+                    ]
+                }
+            }
+        };
+
+        // --- State Management ---
+        let currentState = {
+            view: 'home', // 'home', 'subject-detail', 'material-view'
+            currentSubject: null,
+            currentMaterial: null,
+            currentDrawer: null // 'about', 'settings', 'admin', 'help'
+        };
+
+        const contentContainer = document.getElementById('content-container');
+        const drawer = document.getElementById('drawer');
+        const drawerOverlay = document.getElementById('drawer-overlay');
+        const drawerTitle = document.getElementById('drawer-title');
+        const drawerContent = document.getElementById('drawer-content');
+
+        // --- Fungsi Utama Navigasi ---
+        function showMainView(view, data = null) {
+            currentState.view = view;
+            currentState.currentDrawer = null;
+            closeDrawer(); // Pastikan drawer tertutup
+
+            let html = '';
+
+            switch (view) {
+                case 'home':
+                    html = renderHomeView();
+                    break;
+                case 'subject-detail':
+                    currentState.currentSubject = data;
+                    html = renderSubjectDetailView(data);
+                    break;
+                case 'material-view':
+                    currentState.currentMaterial = data;
+                    html = renderMaterialView(data);
+                    break;
+                default:
+                    html = renderHomeView();
+            }
+            contentContainer.innerHTML = html;
+        }
+
+        // --- Render View: Mata Pelajaran (Home) ---
+        function renderHomeView() {
+            let cards = Object.keys(learningData).map(subjectName => {
+                const subject = learningData[subjectName];
+                const cardColor = subject.color;
+                
+                return `
+                    <div class="bg-white p-6 rounded-2xl shadow-xl hover:shadow-2xl transition duration-300 transform hover:-translate-y-1 card-shadow cursor-pointer border-t-4 border-${cardColor.split('-')[1]}-600" 
+                         onclick="showMainView('subject-detail', '${subjectName}')">
+                        <div class="flex items-center space-x-4 mb-3">
+                            <div class="p-3 rounded-full bg-bg-light">
+                                ${subject.icon}
+                            </div>
+                            <h3 class="text-2xl font-bold text-gray-800">${subjectName}</h3>
+                        </div>
+                        <p class="text-gray-600 mt-2 text-sm">${subject.description}</p>
+                        <span class="mt-4 inline-block text-sm font-semibold text-primary-blue hover:underline">
+                            ${Object.keys(subject.chapters).length} Bab Tersedia &rarr;
+                        </span>
+                    </div>
+                `;
+            }).join('');
+
+            return `
+                <div class="bg-white p-6 sm:p-8 rounded-2xl shadow-lg mb-8">
+                    <h2 class="text-3xl font-extrabold text-gray-900 mb-2">Selamat Datang, Guru Hebat!</h2>
+                    <p class="text-gray-600">Pilih mata pelajaran yang ingin Anda jelajahi kontennya.</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    ${cards}
+                </div>
+            `;
+        }
+
+        // --- Render View: Detail Mata Pelajaran (Bab) ---
+        function renderSubjectDetailView(subjectName) {
+            const subject = learningData[subjectName];
+            if (!subject) return `<p class="text-red-500">Mata pelajaran tidak ditemukan.</p>`;
+
+            let chapterList = Object.keys(subject.chapters).map(chapterName => {
+                const materials = subject.chapters[chapterName];
+                
+                const materialItems = materials.map((material, index) => {
+                    let icon;
+                    let info;
+                    let colorClass;
+
+                    if (material.type === 'video') {
+                        icon = '<svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.26a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>';
+                        info = `Durasi: ${material.duration}`;
+                        colorClass = 'text-red-500 bg-red-100';
+                    } else if (material.type === 'quiz') {
+                        icon = '<svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M10 16h.01"/></svg>';
+                        info = `${material.questions} Soal`;
+                        colorClass = 'text-purple-500 bg-purple-100';
+                    } else if (material.type === 'interactive') {
+                        icon = '<svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>';
+                        info = `Aktivitas: ${material.activity}`;
+                        colorClass = 'text-amber-500 bg-amber-100';
+                    } else { // text, image, audio
+                        icon = '<svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>';
+                        info = `Baca: ${material.readTime || material.duration || material.format || 'Lihat'}`;
+                        colorClass = 'text-green-500 bg-green-100';
+                    }
+                    
+                    // Gunakan JSON.stringify untuk melewati objek material ke fungsi
+                    const materialObjectString = JSON.stringify(material).replace(/'/g, '&#39;');
+
+                    return `
+                        <li class="flex items-center justify-between p-4 bg-white rounded-xl shadow hover:bg-bg-light transition cursor-pointer"
+                            onclick="showMainView('material-view', ${materialObjectString})">
+                            <div class="flex items-center space-x-3">
+                                <span class="p-2 rounded-full ${colorClass}">${icon}</span>
+                                <div>
+                                    <p class="font-semibold text-gray-800">${material.title}</p>
+                                    <p class="text-xs text-gray-500">${material.content}</p>
+                                </div>
+                            </div>
+                            <span class="text-sm font-medium text-gray-600 hidden sm:block">${info}</span>
+                        </li>
+                    `;
+                }).join('');
+
+                return `
+                    <div class="mb-8">
+                        <h3 class="text-2xl font-bold text-gray-800 mb-4 flex items-center">
+                            <svg class="w-6 h-6 mr-2 text-accent-yellow" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5s3.332.477 4.5 1.253v13C19.832 18.477 18.246 18 16.5 18s-3.332.477-4.5 1.253"/></svg>
+                            ${chapterName}
+                        </h3>
+                        <ul class="space-y-3">
+                            ${materialItems}
+                        </ul>
+                    </div>
+                `;
+            }).join('');
+
+            return `
+                <button class="flex items-center text-primary-blue hover:text-indigo-700 font-semibold mb-6 transition" onclick="showMainView('home')">
+                    <svg class="w-4 h-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
+                    Kembali ke Mata Pelajaran
+                </button>
+                <div class="bg-white p-6 sm:p-8 rounded-2xl shadow-lg mb-8">
+                    <h2 class="text-4xl font-extrabold text-primary-blue mb-2">${subjectName}</h2>
+                    <p class="text-gray-600">${subject.description}</p>
+                </div>
+                <div>
+                    ${chapterList}
+                </div>
+            `;
+        }
+
+        // --- Render View: Detail Materi ---
+        function renderMaterialView(material) {
+            const subject = currentState.currentSubject;
+
+            let mediaDisplay;
+            let titleClass = "text-3xl font-extrabold text-gray-900";
+            let contentClass = "mt-4 p-6 rounded-xl bg-bg-light border border-gray-200";
+
+            // Simulasikan tampilan media
+            if (material.type === 'video') {
+                mediaDisplay = `
+                    <div class="aspect-video bg-gray-300 rounded-xl flex items-center justify-center mb-6">
+                        <span class="text-primary-blue text-xl font-bold p-4 bg-white/80 rounded-lg shadow-lg">
+                            [Simulasi Video - Durasi: ${material.duration}]
+                        </span>
+                    </div>
+                    <div class="${contentClass} bg-card-blue/50">
+                        <p class="text-lg font-medium">Penjelasan:</p>
+                        <p>${material.content}</p>
+                    </div>
+                `;
+            } else if (material.type === 'quiz') {
+                mediaDisplay = `
+                    <div class="${contentClass} bg-card-green/50">
+                        <p class="text-xl font-bold text-purple-700">Ayo Uji Pemahamanmu!</p>
+                        <p class="text-lg">${material.content}</p>
+                        <ul class="list-disc list-inside mt-3 space-y-2 text-gray-700">
+                            <li>Soal 1: Pilihan Ganda</li>
+                            <li>Soal 2: Mencocokkan</li>
+                            <li>Soal 3: Isian Singkat</li>
+                        </ul>
+                        <button class="mt-4 bg-purple-600 text-white px-6 py-2 rounded-lg font-semibold hover:bg-purple-700 transition shadow-md">
+                            Mulai Kuis Sekarang (${material.questions} Soal)
+                        </button>
+                    </div>
+                `;
+            } else if (material.type === 'interactive') {
+                mediaDisplay = `
+                    <div class="${contentClass} bg-card-pink/50">
+                        <p class="text-xl font-bold text-pink-700">Aktivitas Interaktif - ${material.activity}</p>
+                        <p class="text-lg">${material.content}</p>
+                        <div class="h-40 bg-pink-200/50 rounded-lg mt-3 flex items-center justify-center border-2 border-pink-300 border-dashed">
+                            [Area Simulasi Interaktif]
+                        </div>
+                        <button class="mt-4 bg-pink-600 text-white px-6 py-2 rounded-lg font-semibold hover:bg-pink-700 transition shadow-md">
+                            Mulai Eksplorasi
+                        </button>
+                    </div>
+                `;
+            } else if (material.type === 'image') {
+                mediaDisplay = `
+                    <div class="${contentClass} bg-card-blue/50">
+                        <p class="text-xl font-bold text-primary-blue">Infografis & Poster - Format: ${material.format}</p>
+                        <p class="text-lg">${material.content}</p>
+                        <div class="h-60 bg-blue-200/50 rounded-lg mt-3 flex items-center justify-center border-2 border-blue-300 border-dashed">
+                            [Placeholder Infografis/Poster]
+                        </div>
+                        <button class="mt-4 bg-primary-blue text-white px-6 py-2 rounded-lg font-semibold hover:bg-indigo-700 transition shadow-md">
+                            Unduh Infografis
+                        </button>
+                    </div>
+                `;
+            } else { // text, audio (default fallback)
+                mediaDisplay = `
+                    <div class="${contentClass}">
+                        <p class="text-lg font-bold mb-2">Konten Teks/Audio:</p>
+                        <p class="text-gray-700 leading-relaxed">${material.content}</p>
+                        ${material.readTime ? `<p class="mt-3 text-sm text-gray-500">Estimasi Baca: ${material.readTime}</p>` : ''}
+                        ${material.type === 'audio' ? `<div class="mt-4 p-3 bg-yellow-100 rounded-lg flex items-center space-x-3"><svg class="w-6 h-6 text-yellow-600" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.121-9.193a8 8 0 010 11.314m-1.06-1.06l-4.243 4.243-4.243-4.243V6.828a2 2 0 01.586-1.414l.828-.828A2 2 0 0110.828 4h2.344a2 2 0 011.414.586l.828.828a2 2 0 01.586 1.414v2.969z"/></svg><span class="text-sm font-medium text-yellow-700">Konten Audio Aktif - Durasi ${material.duration || 'N/A'}</span></div>` : ''}
+                    </div>
+                `;
+            }
+
+            return `
+                <button class="flex items-center text-primary-blue hover:text-indigo-700 font-semibold mb-6 transition" 
+                        onclick="showMainView('subject-detail', '${subject}')">
+                    <svg class="w-4 h-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
+                    Kembali ke Bab ${subject}
+                </button>
+
+                <div class="bg-white p-6 sm:p-8 rounded-2xl shadow-xl">
+                    <span class="inline-block text-sm font-semibold text-primary-blue bg-card-blue px-3 py-1 rounded-full mb-3">${material.type.toUpperCase()}</span>
+                    <h2 class="${titleClass}">${material.title}</h2>
+                    <p class="text-gray-500 mb-6">Mata Pelajaran: ${subject}</p>
+                    
+                    ${mediaDisplay}
+
+                    <div class="mt-8 pt-4 border-t border-gray-200">
+                        <h3 class="text-xl font-bold text-gray-800">Tujuan Pembelajaran (Simulasi)</h3>
+                        <ul class="list-disc list-outside ml-5 text-gray-600 mt-2 space-y-1">
+                            <li>Memahami konsep dasar ${material.type} dalam pembelajaran.</li>
+                            <li>Mampu mengaplikasikan pengetahuan dalam soal-soal sederhana.</li>
+                            <li>Meningkatkan keterampilan berpikir kritis.</li>
+                        </ul>
+                    </div>
+                </div>
+            `;
+        }
+
+        // --- Fungsi Pengelolaan Drawer/Modal (Tentang, Pengaturan, Admin, Bantuan) ---
+
+        const drawerContentData = {
+            'about': {
+                title: 'Tentang "Jelajah Ilmu"',
+                content: `
+                    <p>Platform ini dirancang khusus untuk guru kelas 5 SD yang ingin menyajikan materi pembelajaran dalam format digital yang kreatif dan bervariasi.</p>
+                    <p>Kami percaya bahwa konten yang menarik (video, kuis, simulasi) dapat meningkatkan motivasi dan pemahaman siswa.</p>
+                    <div class="mt-4 p-4 bg-yellow-50 rounded-lg text-yellow-800 border border-yellow-200">
+                        <p class="font-semibold">Misi Kami:</p>
+                        <p class="text-sm">Menjadikan belajar ilmu kelas 5 SD seasyik petualangan!</p>
+                    </div>
+                `
+            },
+            'settings': {
+                title: 'Pengaturan Aplikasi',
+                content: `
+                    <div class="space-y-4">
+                        <div class="flex justify-between items-center p-3 bg-gray-50 rounded-lg">
+                            <span class="font-medium">Mode Gelap (Dark Mode)</span>
+                            <label class="relative inline-flex items-center cursor-pointer">
+                                <input type="checkbox" value="" class="sr-only peer" id="dark-mode-toggle">
+                                <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-primary-blue/50 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary-blue"></div>
+                            </label>
+                        </div>
+                        <div class="p-3 bg-gray-50 rounded-lg">
+                            <label for="font-size" class="block text-sm font-medium text-gray-700 mb-2">Ukuran Font Konten</label>
+                            <select id="font-size" class="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-primary-blue focus:border-primary-blue sm:text-sm rounded-md">
+                                <option>Standar (16px)</option>
+                                <option>Besar (18px)</option>
+                                <option>Sangat Besar (20px)</option>
+                            </select>
+                        </div>
+                    </div>
+                `
+            },
+            'admin': {
+                title: 'Area Admin (Guru)',
+                content: `
+                    <p class="text-lg font-semibold text-primary-blue">Hanya untuk Pengelolaan Konten Digital</p>
+                    <div class="space-y-4 mt-3">
+                        <p>Area ini mensimulasikan dashboard Anda untuk:</p>
+                        <ul class="list-disc list-outside ml-5 text-gray-700 space-y-1">
+                            <li><span class="font-medium">Tambah Materi Baru:</span> Upload video, buat kuis, atau tulis materi baru.</li>
+                            <li><span class="font-medium">Laporan Siswa:</span> Melihat hasil kuis dan tingkat penyelesaian materi (Simulasi).</li>
+                            <li><span class="font-medium">Edit Kurikulum:</span> Mengubah urutan bab dan penamaan materi.</li>
+                        </ul>
+                        <div class="p-4 bg-red-50 rounded-lg text-red-800 border border-red-200">
+                            <p class="font-semibold">Catatan:</p>
+                            <p class="text-sm">Fungsionalitas Admin memerlukan sistem backend dan otentikasi nyata.</p>
+                        </div>
+                    </div>
+                `
+            },
+            'help': {
+                title: 'Pusat Bantuan & FAQ',
+                content: `
+                    <div class="space-y-4">
+                        <details class="p-3 rounded-lg bg-gray-50 cursor-pointer">
+                            <summary class="font-semibold text-gray-800">Bagaimana cara menambahkan mata pelajaran baru?</summary>
+                            <p class="mt-2 text-gray-600 pl-4 border-l-2 border-primary-blue">
+                                Saat ini, Anda dapat menambahkan dan mengelola data melalui objek JavaScript <code>learningData</code>. Untuk versi lengkap, fitur ini tersedia di Area Admin.
+                            </p>
+                        </details>
+                        <details class="p-3 rounded-lg bg-gray-50 cursor-pointer">
+                            <summary class="font-semibold text-gray-800">Apakah konten ini responsif?</summary>
+                            <p class="mt-2 text-gray-600 pl-4 border-l-2 border-primary-blue">
+                                Ya, website ini dibuat dengan Tailwind CSS dan sepenuhnya responsif, cocok untuk dilihat di ponsel, tablet, maupun desktop.
+                            </p>
+                        </details>
+                        <p class="mt-6 text-sm text-gray-500">
+                            Jika Anda memiliki pertanyaan lain, silakan hubungi tim dukungan kami melalui email simulasi: bantuan@jelajahilmu.com
+                        </p>
+                    </div>
+                `
+            }
+        };
+
+        function openDrawer(type) {
+            currentState.currentDrawer = type;
+            drawerTitle.textContent = drawerContentData[type].title;
+            drawerContent.innerHTML = drawerContentData[type].content;
+
+            drawerOverlay.classList.remove('hidden');
+            drawer.classList.remove('translate-x-full');
+        }
+
+        function closeDrawer() {
+            drawer.classList.add('translate-x-full');
+            // Menunggu transisi sebelum menyembunyikan overlay
+            setTimeout(() => {
+                drawerOverlay.classList.add('hidden');
+                currentState.currentDrawer = null;
+            }, 300);
+        }
+
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobile-menu');
+            const openIcon = document.getElementById('menu-icon-open');
+            const closeIcon = document.getElementById('menu-icon-close');
+            
+            if (menu.classList.contains('hidden')) {
+                menu.classList.remove('hidden');
+                openIcon.classList.add('hidden');
+                closeIcon.classList.remove('hidden');
+            } else {
+                menu.classList.add('hidden');
+                openIcon.classList.remove('hidden');
+                closeIcon.classList.add('hidden');
+            }
+        }
+
+        // --- Inisialisasi ---
+        window.onload = function() {
+            // Memulai dengan tampilan Mata Pelajaran (Home)
+            showMainView('home');
+
+            // Tambahkan listener untuk dark mode toggle (simulasi)
+            const darkModeToggle = document.getElementById('dark-mode-toggle');
+            if (darkModeToggle) {
+                darkModeToggle.addEventListener('change', (e) => {
+                    if (e.target.checked) {
+                        document.body.classList.add('dark');
+                        document.body.classList.remove('bg-bg-light');
+                        document.body.classList.add('bg-gray-900');
+                        alertModal('Mode Gelap Aktif!', 'Simulasi: Tema seluruh aplikasi akan berubah menjadi gelap. (Perlu implementasi CSS global)', 'success');
+                    } else {
+                        document.body.classList.remove('dark');
+                        document.body.classList.remove('bg-gray-900');
+                        document.body.classList.add('bg-bg-light');
+                        alertModal('Mode Terang Aktif!', 'Simulasi: Tema kembali ke mode terang.', 'info');
+                    }
+                });
+            }
+        };
+
+        // --- Alert Modal (Pengganti alert()) ---
+        function alertModal(title, message, type = 'info') {
+            const modal = document.createElement('div');
+            modal.id = 'custom-alert-modal';
+            modal.className = 'fixed inset-0 z-50 flex items-center justify-center p-4 transition-opacity duration-300 bg-black bg-opacity-40';
+
+            let bgColor, titleColor;
+            if (type === 'success') {
+                bgColor = 'bg-green-500'; titleColor = 'text-green-800';
+            } else if (type === 'error') {
+                bgColor = 'bg-red-500'; titleColor = 'text-red-800';
+            } else {
+                bgColor = 'bg-primary-blue'; titleColor = 'text-primary-blue';
+            }
+
+            modal.innerHTML = `
+                <div class="bg-white rounded-xl shadow-2xl p-6 max-w-sm w-full transform transition-transform duration-300 scale-95" onclick="event.stopPropagation()">
+                    <div class="flex items-center mb-4">
+                        <div class="p-2 rounded-full ${bgColor} text-white mr-3">
+                            ${type === 'success' ? '<svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>' : 
+                             type === 'error' ? '<svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>' : 
+                            '<svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>'}
+                        </div>
+                        <h4 class="text-xl font-bold ${titleColor}">${title}</h4>
+                    </div>
+                    <p class="text-gray-600 mb-6">${message}</p>
+                    <button class="w-full ${bgColor} text-white font-semibold py-2 rounded-lg hover:opacity-90 transition" onclick="document.getElementById('custom-alert-modal').remove()">
+                        Mengerti
+                    </button>
+                </div>
+            `;
+            document.body.appendChild(modal);
+            setTimeout(() => { modal.querySelector('div').classList.replace('scale-95', 'scale-100'); }, 10);
+        }
+
+    </script>
+
+</body>
+</html>
